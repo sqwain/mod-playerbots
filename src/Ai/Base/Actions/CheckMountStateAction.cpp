@@ -4,6 +4,7 @@
  */
 
 #include "CheckMountStateAction.h"
+#include "PlayerbotDatabaseCompat.h"
 #include "BattleGroundTactics.h"
 #include "BattlegroundEY.h"
 #include "BattlegroundWS.h"
@@ -285,7 +286,7 @@ bool CheckMountStateAction::TryPreferredMount(Player* master) const
     if (!preferredMountTableChecked)
     {
         // Verify preferred mounts table existance in the database
-        QueryResult checkTable = PlayerbotsDatabase.Query(
+        QueryResult checkTable = CharacterDatabase.Query(
             "SELECT EXISTS(SELECT * FROM information_schema.tables WHERE table_schema = 'acore_playerbots' AND table_name = 'playerbots_preferred_mounts')");
 
         if (checkTable && checkTable->Fetch()[0].Get<uint32>() == 1)
@@ -293,7 +294,7 @@ bool CheckMountStateAction::TryPreferredMount(Player* master) const
             preferredMountTableChecked = true;
 
             // Cache all mounts of both types globally, for all entries
-            QueryResult result = PlayerbotsDatabase.Query("SELECT guid, spellid, type FROM playerbots_preferred_mounts");
+            QueryResult result = CharacterDatabase.Query("SELECT guid, spellid, type FROM playerbots_preferred_mounts");
 
             if (result)
             {

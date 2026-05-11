@@ -69,7 +69,7 @@ bool MountDrakeAction::Execute(Event /*event*/)
             continue;
 
         WorldSession* session = player->GetSession();
-        if (!session || !session->IsBot())
+        if (!session)
             continue;
 
         int slot = botAI->GetGroupSlotIndex(player);

@@ -10,7 +10,7 @@
 
 class PlayerbotAI;
 
-enum ChatMsg : uint32;
+enum ChatMsg;
 
 class ChatValue : public ManualSetValue<ChatMsg>
 {

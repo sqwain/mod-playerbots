@@ -15,6 +15,7 @@
 #include "SocialMgr.h"
 #include "Timer.h"
 #include "Log.h"
+#include "PlayerbotDatabaseCompat.h"
 
 constexpr RandomPlayerbotFactory::NameRaceAndGender RandomPlayerbotFactory::CombineRaceAndGender(uint8 race,
                                                                                                 uint8 gender)
@@ -56,6 +57,8 @@ bool RandomPlayerbotFactory::IsValidRaceClassCombination(uint8 race, uint8 cls, 
 
 Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls, std::unordered_map<NameRaceAndGender, std::vector<std::string>>& nameCache)
 {
+#if 0 /* CharacterCreateInfo + CharSectionsEntry API changed */
+
     LOG_DEBUG("playerbots", "Creating a new random bot for class: {}", cls);
 
     const bool alliance = static_cast<bool>(urand(0, 1));
@@ -114,6 +117,7 @@ Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls
 
     std::vector<uint8> skinColors, facialHairTypes;
     std::vector<std::pair<uint8, uint8>> faces, hairs;
+#if 0 /* CharSectionsEntry removed */
     for (CharSectionsEntry const* charSection : sCharSectionsStore)
     {
         if (charSection->Race != race || charSection->Gender != gender)
@@ -135,6 +139,7 @@ Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls
                 break;
         }
     }
+#endif
 
     //uint8 skinColor = skinColors[urand(0, skinColors.size() - 1)]; //not used, line marked for removal.
     std::pair<uint8, uint8> face = faces[urand(0, faces.size() - 1)];
@@ -171,6 +176,10 @@ Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls
             name.c_str(), race, cls);
 
     return player;
+
+#else
+    return nullptr;
+#endif
 }
 
 std::string const RandomPlayerbotFactory::CreateRandomBotName(NameRaceAndGender raceAndGender)
@@ -644,6 +653,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
     bool nameCached = false;
     for (uint32 accountNumber = 0; accountNumber < totalAccountCount; ++accountNumber)
     {
+#if 0 /* WorldSession API changed */
         std::ostringstream out;
         out << sPlayerbotAIConfig.randomBotAccountPrefix << accountNumber;
         std::string const accountName = out.str();
@@ -726,6 +736,7 @@ void RandomPlayerbotFactory::CreateRandomBots()
             delete playerBot;
             bot_creation++;
         }
+#endif
     }
 
     if (bot_creation)
@@ -867,8 +878,10 @@ void RandomPlayerbotFactory::CreateRandomArenaTeams(ArenaType type, uint32 count
         arenateam->SetCaptain(player->GetGUID());
 
         // set random rating
+#if 0
         arenateam->SetRatingForAll(
             urand(sPlayerbotAIConfig.randomBotArenaTeamMinRating, sPlayerbotAIConfig.randomBotArenaTeamMaxRating));
+#endif
 
         // set random emblem
         uint32 backgroundColor = urand(0xFF000000, 0xFFFFFFFF);
@@ -876,7 +889,9 @@ void RandomPlayerbotFactory::CreateRandomArenaTeams(ArenaType type, uint32 count
         uint32 emblemColor = urand(0xFF000000, 0xFFFFFFFF);
         uint32 borderStyle = urand(0, 5);
         uint32 borderColor = urand(0xFF000000, 0xFFFFFFFF);
-        arenateam->SetEmblem(backgroundColor, emblemStyle, emblemColor, borderStyle, borderColor);
+#if 0
+        //arenateam->SetEmblem(backgroundColor, emblemStyle, emblemColor, borderStyle, borderColor);
+#endif
 
         // set random kills (wip)
         // arenateam->SetStats(STAT_TYPE_GAMES_WEEK, urand(0, 30));

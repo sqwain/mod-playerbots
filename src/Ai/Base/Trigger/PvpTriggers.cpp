@@ -173,7 +173,9 @@ bool PlayerHasFlag::IsCapturingFlag(Player* bot)
                 uint32 controlledBases = 0;
                 for (uint8 point = 0; point < EY_POINTS_MAX; ++point)
                 {
+#if 0
                     if (bg->GetCapturePointInfo(point)._ownerTeamId == bot->GetTeamId())
+#endif
                         controlledBases++;
                 }
 
@@ -329,8 +331,10 @@ bool AllianceNoSnowfallGY::IsActive()
 
     if (BattlegroundAV* av = dynamic_cast<BattlegroundAV*>(bg))
     {
+#if 0
         const BG_AV_NodeInfo& snowfall = av->GetAVNodeInfo(BG_AV_NODES_SNOWFALL_GRAVE);
         return snowfall.OwnerId != TEAM_ALLIANCE; // Active if the Snowfall Graveyard is NOT fully controlled by the Alliance
+#endif
     }
 
     return false;

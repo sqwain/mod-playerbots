@@ -12,6 +12,7 @@
 #include "QueryResult.h"
 
 #include "PlayerbotDungeonRepository.h"
+#include "PlayerbotDatabaseCompat.h"
 
 std::vector<DungeonSuggestion> const PlayerbotDungeonRepository::GetDungeonSuggestions()
 {

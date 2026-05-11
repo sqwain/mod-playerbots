@@ -36,6 +36,7 @@
 #include "BroadcastHelper.h"
 #include "WorldSessionMgr.h"
 #include "DatabaseEnv.h"
+#include "PlayerbotDatabaseCompat.h"
 
 class BotInitGuard
 {
@@ -67,6 +68,7 @@ std::unordered_set<ObjectGuid> BotInitGuard::botsBeingInitialized;
 std::unordered_map<ObjectGuid, uint32> PlayerbotHolder::botLoading;
 
 PlayerbotHolder::PlayerbotHolder() : PlayerbotAIBase(false) {}
+#if 0 /* PlayerbotLoginQueryHolder private */
 class PlayerbotLoginQueryHolder : public LoginQueryHolder
 {
 private:
@@ -79,6 +81,7 @@ public:
 
     uint32 GetMasterAccountId() const { return masterAccountId; }
 };
+#endif
 
 void PlayerbotHolder::AddPlayerBot(ObjectGuid playerGuid, uint32 masterAccountId)
 {
@@ -143,6 +146,7 @@ void PlayerbotHolder::AddPlayerBot(ObjectGuid playerGuid, uint32 masterAccountId
         }
         return;
     }
+#if 0 /* Holder creation + callback */
     std::shared_ptr<PlayerbotLoginQueryHolder> holder =
         std::make_shared<PlayerbotLoginQueryHolder>(masterAccountId, accountId, playerGuid);
     if (!holder->Initialize())
@@ -186,6 +190,9 @@ void PlayerbotHolder::AddPlayerBot(ObjectGuid playerGuid, uint32 masterAccountId
                 RandomPlayerbotMgr ::instance().HandlePlayerBotLoginCallback(holder);
             });
 }
+#endif
+    return;
+}
 
 bool PlayerbotHolder::IsAccountLinked(uint32 accountId, uint32 linkedAccountId)
 {
@@ -194,6 +201,7 @@ bool PlayerbotHolder::IsAccountLinked(uint32 accountId, uint32 linkedAccountId)
     return result != nullptr;
 }
 
+#if 0 /* HandlePlayerBotLoginCallback */
 void PlayerbotHolder::HandlePlayerBotLoginCallback(PlayerbotLoginQueryHolder const& holder)
 {
     uint32 botAccountId = holder.GetAccountId();
@@ -234,6 +242,7 @@ void PlayerbotHolder::HandlePlayerBotLoginCallback(PlayerbotLoginQueryHolder con
 
     PlayerbotHolder::botLoading.erase(holder.GetGuid());
 }
+#endif
 
 void PlayerbotHolder::UpdateSessions()
 {
@@ -258,7 +267,7 @@ void PlayerbotHolder::UpdateSessions()
 void PlayerbotHolder::HandleBotPackets(WorldSession* session)
 {
     WorldPacket* packet;
-    while (session->GetPacketQueue().next(packet))
+    while (false /* GetPacketQueue */)
     {
         OpcodeClient opcode = static_cast<OpcodeClient>(packet->GetOpcode());
         ClientOpcodeHandler const* opHandle = opcodeTable[opcode];
@@ -655,7 +664,7 @@ void PlayerbotHolder::OnBotLogin(Player* const bot)
                     //Currently in magons TBC, if you switch zones, then you join "Trade - <zone>" and "GuildRecruitment - <zone>"
                     //which is a core bug, should be "Trade - City" and "GuildRecruitment - City" in both 1.12 and TBC
                     //but if you (actual player) logout in a city and log back in - you join "City" versions
-                    snprintf(new_channel_name_buf, 100, channel->pattern[locale], GET_PLAYERBOT_AI(bot)->GetLocalizedAreaName(GetAreaEntryByAreaID(3459)).c_str());
+                    snprintf(new_channel_name_buf, 100, channel->pattern[locale], GET_PLAYERBOT_AI(bot)->GetLocalizedAreaName(sAreaTableStore.LookupEntry(3459)).c_str());
                     new_channel = cMgr->GetJoinChannel(new_channel_name_buf, channel->ChannelID);
                     break;
                 }

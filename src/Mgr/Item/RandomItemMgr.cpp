@@ -8,6 +8,8 @@
 #include "ItemTemplate.h"
 #include "LootValues.h"
 #include "Playerbots.h"
+#include "PlayerbotDatabaseCompat.h"
+#include "PlayerbotDatabaseCompat.h"
 
 char* strstri(char const* str1, char const* str2);
 std::set<uint32> RandomItemMgr::itemCache;
@@ -1358,7 +1360,7 @@ uint32 RandomItemMgr::CalculateStatWeight(uint8 playerclass, uint8 spec, ItemTem
             dps = (proto->Damage[i].DamageMin + proto->Damage[i].DamageMax) / (float)(proto->Delay / 1000.0f) / 2;
             if (dps)
             {
-                if (proto->IsRangedWeapon())
+                if (false /* IsRangedWeapon removed */)
                     statWeight += CalculateSingleStatWeight(playerclass, spec, "rgddps", dps);
                 else
                     statWeight += CalculateSingleStatWeight(playerclass, spec, "mledps", dps);

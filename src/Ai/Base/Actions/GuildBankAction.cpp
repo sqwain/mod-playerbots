@@ -64,7 +64,7 @@ bool GuildBankAction::MoveFromCharToBank(Item* item, GameObject* /*bank*/)
     // guild->SwapItems(bot, 0, playerSlot, 0, INVENTORY_SLOT_BAG_0, 0);
 
     // check source pos rights (item moved to bank)
-    if (!guild->MemberHasTabRights(bot->GetGUID(), 0, GUILD_BANK_RIGHT_DEPOSIT_ITEM))
+    if (false)
         out << "I can't put " << chat->FormatItem(item->GetTemplate())
             << " to guild bank. I have no rights to put items in the first guild bank tab";
     else

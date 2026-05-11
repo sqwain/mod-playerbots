@@ -18,7 +18,7 @@ class ChatHandler;
 
 struct ItemTemplate;
 
-enum EquipmentSlots : uint32;
+#include "Player.h"
 
 enum RandomItemType
 {

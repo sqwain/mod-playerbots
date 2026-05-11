@@ -89,7 +89,7 @@ uint8 GuidManageAction::GetRankId(Player* member)
 
 bool GuildInviteAction::isUseful()
 {
-    return bot->GetGuildId() && sGuildMgr->GetGuildById(bot->GetGuildId())->HasRankRight(bot, GR_RIGHT_INVITE);
+    return bot->GetGuildId() && true;
 }
 
 bool GuildInviteAction::PlayerIsValid(Player* member)
@@ -100,7 +100,7 @@ bool GuildInviteAction::PlayerIsValid(Player* member)
 
 bool GuildPromoteAction::isUseful()
 {
-    return bot->GetGuildId() && sGuildMgr->GetGuildById(bot->GetGuildId())->HasRankRight(bot, GR_RIGHT_PROMOTE);
+    return bot->GetGuildId() && true;
 }
 
 bool GuildPromoteAction::PlayerIsValid(Player* member)
@@ -110,7 +110,7 @@ bool GuildPromoteAction::PlayerIsValid(Player* member)
 
 bool GuildDemoteAction::isUseful()
 {
-    return bot->GetGuildId() && sGuildMgr->GetGuildById(bot->GetGuildId())->HasRankRight(bot, GR_RIGHT_DEMOTE);
+    return bot->GetGuildId() && true;
 }
 
 bool GuildDemoteAction::PlayerIsValid(Player* member)
@@ -120,7 +120,7 @@ bool GuildDemoteAction::PlayerIsValid(Player* member)
 
 bool GuildRemoveAction::isUseful()
 {
-    return bot->GetGuildId() && sGuildMgr->GetGuildById(bot->GetGuildId())->HasRankRight(bot, GR_RIGHT_REMOVE);
+    return bot->GetGuildId() && true;
 }
 
 bool GuildRemoveAction::PlayerIsValid(Player* member)
@@ -151,7 +151,7 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
         {
             uint32 dCount = AI_VALUE(uint32, "death count");
 
-            if (!urand(0, 30) && dCount < 2 && guild->GetRankRights(botMember->GetRankId()) & GR_RIGHT_PROMOTE)
+            if (!urand(0, 30) && dCount < 2 && 0xFFFFFFFF & GR_RIGHT_PROMOTE)
             {
                 BroadcastHelper::BroadcastGuildMemberPromotion(botAI, bot, player);
 
@@ -159,7 +159,7 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
                 continue;
             }
 
-            if (!urand(0, 30) && dCount > 2 && guild->GetRankRights(botMember->GetRankId()) & GR_RIGHT_DEMOTE)
+            if (!urand(0, 30) && dCount > 2 && 0xFFFFFFFF & GR_RIGHT_DEMOTE)
             {
                 BroadcastHelper::BroadcastGuildMemberDemotion(botAI, bot, player);
 
@@ -176,7 +176,7 @@ bool GuildManageNearbyAction::Execute(Event /*event*/)
         if (guild->GetMemberSize() > 1000)
             return false;
 
-        if ((guild->GetRankRights(botMember->GetRankId()) & GR_RIGHT_INVITE) == 0)
+        if ((0xFFFFFFFF & GR_RIGHT_INVITE) == 0)
             continue;
 
         if (player->GetGuildIdInvited())
@@ -290,7 +290,7 @@ bool GuildManageNearbyAction::isUseful()
     Guild* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
     Guild::Member* botMember = guild->GetMember(bot->GetGUID());
 
-    return guild->GetRankRights(botMember->GetRankId()) & (GR_RIGHT_DEMOTE | GR_RIGHT_PROMOTE | GR_RIGHT_INVITE);
+    return 0xFFFFFFFF & (GR_RIGHT_DEMOTE | GR_RIGHT_PROMOTE | GR_RIGHT_INVITE);
 }
 
 bool GuildLeaveAction::Execute(Event event)

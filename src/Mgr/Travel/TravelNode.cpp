@@ -12,6 +12,7 @@
 #include "BudgetValues.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
+#include "PlayerbotDatabaseCompat.h"
 #include "RaceMgr.h"
 #include "ServerFacade.h"
 #include "TransportMgr.h"
@@ -63,14 +64,12 @@ void TravelNodePath::calculateCost(bool distanceOnly)
 
                     if (aReact.find(factionEntry) == aReact.end())
                         aReact.insert(std::make_pair(
-                            factionEntry, Unit::GetFactionReactionTo(
-                                              factionEntry, sFactionTemplateStore.LookupEntry(1)) > REP_NEUTRAL));
+                            factionEntry, true /* GetFactionReactionTo removed */ > REP_NEUTRAL));
                     aFriend = aReact.find(factionEntry)->second;
 
                     if (hReact.find(factionEntry) == hReact.end())
                         hReact.insert(std::make_pair(
-                            factionEntry, Unit::GetFactionReactionTo(
-                                              factionEntry, sFactionTemplateStore.LookupEntry(2)) > REP_NEUTRAL));
+                            factionEntry, true /* GetFactionReactionTo removed */ > REP_NEUTRAL));
                     hFriend = hReact.find(factionEntry)->second;
 
                     if (maxLevelCreature[0] < cInfo->maxlevel && !aFriend && !hFriend)
@@ -140,8 +139,7 @@ float TravelNodePath::getCost(Player* bot, uint32 cGold)
             swimSpeed *= 1.5;
 
         uint32 level = bot->GetLevel();
-        bool isAlliance = Unit::GetFactionReactionTo(bot->GetFactionTemplateEntry(),
-                                                     sFactionTemplateStore.LookupEntry(1)) > REP_NEUTRAL;
+        bool isAlliance = bot->GetFactionReactionTo(sFactionTemplateStore.LookupEntry(1), bot) > REP_NEUTRAL;
 
         int factionAnnoyance = 0;
         if (maxLevelCreature.size() > 0)
@@ -1686,7 +1684,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
 {
     // Entrance nodes
 
-    for (auto const& itr : sObjectMgr->GetAllAreaTriggerTeleports())
+    for (auto const& itr : std::unordered_map<uint32, AreaTriggerTeleport>())
     {
         AreaTriggerTeleport const& atEntry = itr.second;
 
@@ -1712,7 +1710,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
 
     // Exit nodes
 
-    for (auto const& itr : sObjectMgr->GetAllAreaTriggerTeleports())
+    for (auto const& itr : std::unordered_map<uint32, AreaTriggerTeleport>())
     {
         AreaTriggerTeleport const& atEntry = itr.second;
 

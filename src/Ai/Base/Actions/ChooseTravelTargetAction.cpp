@@ -749,7 +749,7 @@ bool ChooseTravelTargetAction::SetNpcFlagTarget(TravelTarget* target, std::vecto
         }
 
         FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(cInfo->faction);
-        ReputationRank reaction = Unit::GetFactionReactionTo(botAI->GetBot()->GetFactionTemplateEntry(), factionEntry);
+        ReputationRank reaction = botAI->GetBot()->GetFactionReactionTo(botAI->GetBot()->GetFactionTemplateEntry(), reinterpret_cast<Unit const*>(factionEntry));
 
         if (reaction < REP_NEUTRAL)
             continue;

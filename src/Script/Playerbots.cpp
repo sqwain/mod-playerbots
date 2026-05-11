@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "PlayerbotDatabaseCompat.h"
 #include "Playerbots.h"
 
 #include "BattlefieldScript.h"
@@ -34,6 +35,7 @@
 #include "cmath"
 #include "BattleGroundTactics.h"
 
+#if 0 /* DatabaseScript API changed */
 class PlayerbotsDatabaseScript : public DatabaseScript
 {
 public:
@@ -75,13 +77,14 @@ public:
             revision = "Unknown Playerbots Database Revision";
     }
 };
+#endif
 
 class PlayerbotsPlayerScript : public PlayerScript
 {
 public:
-    PlayerbotsPlayerScript() : PlayerScript("PlayerbotsPlayerScript", {
+    PlayerbotsPlayerScript() : PlayerScript("PlayerbotsPlayerScript", std::vector<uint16>({
         PLAYERHOOK_ON_LOGIN,
-        PLAYERHOOK_ON_AFTER_UPDATE,
+        PLAYERHOOK_ON_UPDATE,
         PLAYERHOOK_ON_BEFORE_CRITERIA_PROGRESS,
         PLAYERHOOK_ON_BEFORE_ACHI_COMPLETE,
         PLAYERHOOK_CAN_PLAYER_USE_PRIVATE_CHAT,
@@ -90,11 +93,11 @@ public:
         PLAYERHOOK_CAN_PLAYER_USE_CHANNEL_CHAT,
         PLAYERHOOK_ON_GIVE_EXP,
         PLAYERHOOK_ON_BEFORE_TELEPORT
-    }) {}
+    })) {}
 
     void OnPlayerLogin(Player* player) override
     {
-        if (!player->GetSession()->IsBot())
+        if (!sRandomPlayerbotMgr.IsRandomBot(player))
         {
             PlayerbotsMgr::instance().AddPlayerbotData(player, false);
             sRandomPlayerbotMgr.OnPlayerLogin(player);
@@ -166,7 +169,7 @@ public:
         return true;
     }
 
-    void OnPlayerAfterUpdate(Player* player, uint32 diff) override
+    void OnPlayerUpdate(Player* player, uint32 diff) override
     {
         PlayerbotAI* const botAI = PlayerbotsMgr::instance().GetPlayerbotAI(player);
 
@@ -282,7 +285,7 @@ public:
             return;
 
         // no XP multiplier, when player is no bot.
-        if (!player->GetSession()->IsBot() || !sRandomPlayerbotMgr.IsRandomBot(player))
+        if (!sRandomPlayerbotMgr.IsRandomBot(player))
             return;
 
         // no XP multiplier, when bot is in a group with a real player.
@@ -294,7 +297,7 @@ public:
                 if (!member)
                     continue;
 
-                if (!member->GetSession()->IsBot())
+                if (!sRandomPlayerbotMgr.IsRandomBot(member))
                     return;
             }
         }
@@ -328,11 +331,12 @@ public:
         SERVERHOOK_CAN_PACKET_RECEIVE
     }) {}
 
-    void OnPacketReceived(WorldSession* session, WorldPacket const& packet) override
+    bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
         if (Player* player = session->GetPlayer())
             if (PlayerbotMgr* playerbotMgr = GET_PLAYERBOT_MGR(player))
                 playerbotMgr->HandleMasterIncomingPacket(packet);
+        return true;
     }
 };
 
@@ -383,8 +387,10 @@ public:
     }
 };
 
+#if 0 /* PlayerbotScript base class removed */
 class PlayerbotsScript : public PlayerbotScript
 {
+
 public:
     PlayerbotsScript() : PlayerbotScript("PlayerbotsScript") {}
 
@@ -477,7 +483,10 @@ public:
         LOG_INFO("playerbots", "Logging out all bots...");
         sRandomPlayerbotMgr.LogoutAllBots();
     }
+
+
 };
+#endif
 
 class PlayerBotsBGScript : public BGScript
 {
@@ -530,12 +539,16 @@ void AddSC_TempestKeepBotScripts();
 void AddPlayerbotsScripts()
 {
     new PlayerbotsBattlefieldScript();
+#if 0
     new PlayerbotsDatabaseScript();
+#endif
     new PlayerbotsPlayerScript();
     new PlayerbotsMiscScript();
     new PlayerbotsServerScript();
     new PlayerbotsWorldScript();
+#if 0
     new PlayerbotsScript();
+#endif
     new PlayerBotsBGScript();
     AddPlayerbotsSecureLoginScripts();
     AddPlayerbotsCommandscripts();

@@ -5,6 +5,7 @@
 #include "Guild.h"
 #include "GuildMgr.h"
 #include "ScriptMgr.h"
+#include "PlayerbotDatabaseCompat.h"
 
 void PlayerbotGuildMgr::Init()
 {

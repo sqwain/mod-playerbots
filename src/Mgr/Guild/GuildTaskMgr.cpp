@@ -11,6 +11,7 @@
 #include "Mail.h"
 #include "MapMgr.h"
 #include "PlayerbotFactory.h"
+#include "PlayerbotDatabaseCompat.h"
 #include "Playerbots.h"
 #include "RandomItemMgr.h"
 #include "ServerFacade.h"

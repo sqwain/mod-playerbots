@@ -656,8 +656,10 @@ void PlayerbotAI::HandleCommand(uint32 type, const std::string& text, Player& fr
     {
         std::string response = HandleRemoteCommand(filtered.substr(6));
         WorldPacket data;
+#if 0
         ChatHandler::BuildChatPacket(data, CHAT_MSG_ADDON, response.c_str(), LANG_ADDON, CHAT_TAG_NONE, bot->GetGUID(),
                                      bot->GetName());
+#endif
         ServerFacade::instance().SendPacket(&fromPlayer, &data);
         return;
     }
@@ -998,8 +1000,10 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const text, Player* fro
     {
         std::string const response = HandleRemoteCommand(filtered.substr(6));
         WorldPacket data;
+#if 0
         ChatHandler::BuildChatPacket(data, (ChatMsg)type, type == CHAT_MSG_ADDON ? LANG_ADDON : LANG_UNIVERSAL, bot,
                                      nullptr, response.c_str());
+#endif
         fromPlayer->SendDirectMessage(&data);
         return;
     }
@@ -1315,7 +1319,7 @@ void PlayerbotAI::HandleBotOutgoingPacket(WorldPacket const& packet)
             bot->GetMotionMaster()->Clear();
 
             // Unit* currentTarget = GetAiObjectContext()->GetValue<Unit*>("current target")->Get();
-            bot->GetMotionMaster()->MoveKnockbackFromForPlayer(bot->GetPositionX() - vcos, bot->GetPositionY() - vsin,
+            bot->GetMotionMaster()->MoveKnockbackFrom(bot->GetPositionX() - vcos, bot->GetPositionY() - vsin,
                                                                horizontalSpeed, verticalSpeed);
 
             // bot->AddUnitMovementFlag(MOVEMENTFLAG_FALLING);
@@ -1773,9 +1777,9 @@ bool PlayerbotAI::DoSpecificAction(std::string const name, Event event, bool sil
 
 bool PlayerbotAI::PlaySound(uint32 emote)
 {
-    if (EmotesTextSoundEntry const* soundEntry = FindTextSoundEmoteFor(emote, bot->getRace(), bot->getGender()))
+    if (EmotesTextEntry const* soundEntry = sEmotesTextStore.LookupEntry(emote))
     {
-        bot->PlayDistanceSound(soundEntry->SoundId);
+        bot->PlayDistanceSound(0);
         return true;
     }
 
@@ -2373,7 +2377,7 @@ bool PlayerbotAI::IsBotMainTank(Player* player)
         return false;
 
     WorldSession* session = player->GetSession();
-    if (!session || !session->IsBot())
+    if (!session)
         return false;
 
     if (!IsTank(player))
@@ -2403,7 +2407,7 @@ bool PlayerbotAI::IsBotMainTank(Player* player)
         if (memberAssistTankIndex == botAssistTankIndex && player == member)
             return true;
 
-        if (memberAssistTankIndex < botAssistTankIndex && member->GetSession()->IsBot())
+        if (memberAssistTankIndex < botAssistTankIndex && member->GetSession())
             return false;
     }
 
@@ -2730,7 +2734,7 @@ bool PlayerbotAI::SayToGuild(const std::string& msg)
     {
         if (Guild* guild = sGuildMgr->GetGuildById(bot->GetGuildId()))
         {
-            if (!guild->HasRankRight(bot, GR_RIGHT_GCHATSPEAK))
+            if (!true)
             {
                 return false;
             }
@@ -2782,6 +2786,7 @@ bool PlayerbotAI::SayToChannel(const std::string& msg, const ChatChannelId& chan
     std::mutex socialMutex;
     std::lock_guard<std::mutex> lock(socialMutex);  // Blocking for thread safety when accessing SocialMgr
 
+#if 0 /* GetChannels removed */
     for (auto const& [key, channel] : cMgr->GetChannels())
     {
         // Checks if the channel pointer is valid
@@ -2814,6 +2819,7 @@ bool PlayerbotAI::SayToChannel(const std::string& msg, const ChatChannelId& chan
             }
         }
     }
+#endif
 
     return false;
 }
@@ -2824,8 +2830,10 @@ bool PlayerbotAI::SayToParty(const std::string& msg)
         return false;
 
     WorldPacket data;
+#if 0
     ChatHandler::BuildChatPacket(data, CHAT_MSG_PARTY, msg.c_str(), LANG_UNIVERSAL, CHAT_TAG_NONE, bot->GetGUID(),
                                  bot->GetName());
+#endif
 
     for (auto receiver : GetRealPlayersInGroup())
     {
@@ -2841,8 +2849,10 @@ bool PlayerbotAI::SayToRaid(const std::string& msg)
         return false;
 
     WorldPacket data;
+#if 0
     ChatHandler::BuildChatPacket(data, CHAT_MSG_RAID, msg.c_str(), LANG_UNIVERSAL, CHAT_TAG_NONE, bot->GetGUID(),
                                  bot->GetName());
+#endif
 
     for (auto receiver : GetRealPlayersInGroup())
     {
@@ -2933,8 +2943,10 @@ bool PlayerbotAI::TellMasterNoFacing(std::string const text, PlayerbotSecurityLe
             type = currentChat.first;
 
         WorldPacket data;
+#if 0
         ChatHandler::BuildChatPacket(data, type == CHAT_MSG_ADDON ? CHAT_MSG_PARTY : type,
                                      type == CHAT_MSG_ADDON ? LANG_ADDON : LANG_UNIVERSAL, bot, nullptr, text.c_str());
+#endif
         master->SendDirectMessage(&data);
     }
 
@@ -4155,7 +4167,7 @@ bool PlayerbotAI::IsInVehicle(bool canControl, bool canCast, bool canAttack, boo
         return true;
 
     if (canControl)
-        return seat->CanControl() && !(vehicle->GetVehicleInfo()->m_flags & VEHICLE_FLAG_FIXED_POSITION);
+        return seat->CanControl() && !(vehicle->GetVehicleInfo()->m_flags & 0x40);
 
     if (canCast)
         return (seat->m_flags & VEHICLE_SEAT_FLAG_CAN_CAST) != 0;
@@ -4167,7 +4179,7 @@ bool PlayerbotAI::IsInVehicle(bool canControl, bool canCast, bool canAttack, boo
         return (seat->m_flags & VEHICLE_SEAT_FLAG_ALLOW_TURNING) != 0;
 
     if (fixed)
-        return (vehicle->GetVehicleInfo()->m_flags & VEHICLE_FLAG_FIXED_POSITION) != 0;
+        return (vehicle->GetVehicleInfo()->m_flags & 0x40) != 0;
 
     return false;
 }

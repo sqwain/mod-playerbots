@@ -29,6 +29,7 @@
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotRepository.h"
 #include "PlayerbotGuildMgr.h"
+#include "PlayerbotDatabaseCompat.h"
 #include "Playerbots.h"
 #include "QuestDef.h"
 #include "RandomItemMgr.h"
@@ -2650,7 +2651,7 @@ bool PlayerbotFactory::CanEquipUnseenItem(uint8 slot, uint16& dest, uint32 item)
 {
     dest = 0;
 
-    if (Item* pItem = Item::CreateItem(item, 1, bot, false, 0, true))
+    if (Item* pItem = Item::CreateItem(item, 1, bot, false, 0))
     {
         InventoryResult result = botAI ? botAI->CanEquipItem(slot, dest, pItem, true, true)
                                        : bot->CanEquipItem(slot, dest, pItem, true, true);
@@ -4764,7 +4765,9 @@ void PlayerbotFactory::InitArenaTeam()
                     uint32 teamRating = arenateam->GetRating();
 
                     // Use SetRatingForAll to align all members with team rating
+#if 0
                     arenateam->SetRatingForAll(teamRating);
+#endif
 
                     // For bot-only teams, keep MMR synchronized with team rating
                     // This ensures matchmaking reflects the artificial team strength (1000-2000 range)

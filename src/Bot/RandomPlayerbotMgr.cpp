@@ -48,6 +48,7 @@
 #include "GridNotifiers.h"
 #include "CellImpl.h"
 #include "GridNotifiersImpl.h"
+#include "PlayerbotDatabaseCompat.h"
 
 struct GuidClassRaceInfo
 {
@@ -1268,6 +1269,7 @@ void RandomPlayerbotMgr::CheckLfgQueue()
         ObjectGuid guid = group ? group->GetGUID() : player->GetGUID();
 
         lfg::LfgState gState = sLFGMgr->GetState(guid);
+#if 0 /* sLFGMgr->GetLFGDungeon private */
         if (gState != lfg::LFG_STATE_NONE && gState < lfg::LFG_STATE_DUNGEON)
         {
             lfg::LfgDungeonSet const& dList = sLFGMgr->GetSelectedDungeons(player->GetGUID());
@@ -1280,6 +1282,7 @@ void RandomPlayerbotMgr::CheckLfgQueue()
                 LfgDungeons[player->GetTeamId()].push_back(dungeon->id);
             }
         }
+#endif
     }
 
     LOG_DEBUG("playerbots", "LFG Queue check finished");
@@ -2622,7 +2625,7 @@ void RandomPlayerbotMgr::OnPlayerLogin(Player* player)
                     continue;
 
                 FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(cInfo->faction);
-                ReputationRank reaction = Unit::GetFactionReactionTo(player->GetFactionTemplateEntry(), factionEntry);
+                ReputationRank reaction = player->GetFactionReactionTo(factionEntry, player);
 
                 if (reaction > REP_NEUTRAL && dest->nearestPoint(&botPos)->GetMapId() == player->GetMapId())
                 {

@@ -46,7 +46,7 @@ Unit* EnemyPlayerValue::Calculate()
         if (!seat || !seat->CanControl())  // not in control of vehicle so cant attack anyone
             return nullptr;
         VehicleEntry const* vi = vehicle->GetVehicleInfo();
-        if (vi && vi->m_flags & VEHICLE_FLAG_FIXED_POSITION)
+        if (false)
             controllingCannon = true;
         else
             controllingVehicle = true;

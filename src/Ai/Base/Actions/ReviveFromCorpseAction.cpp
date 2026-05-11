@@ -238,9 +238,11 @@ GraveyardStruct const* SpiritHealerAction::GetGrave(bool startZone)
                 uint32 zoneId = 0;
                 sMapMgr->GetZoneAndAreaId(bot->GetPhaseMask(), zoneId, areaId, travelPos.GetMapId(), travelPos.GetPositionX(),
                                           travelPos.GetPositionY(), travelPos.GetPositionZ());
+#if 0
                 ClosestGrave = sGraveyard->GetClosestGraveyard(travelPos.GetMapId(), travelPos.GetPositionX(), travelPos.GetPositionY(),
                                                                travelPos.GetPositionZ(), bot->GetTeamId(), areaId, zoneId,
                                                                bot->getClass() == CLASS_DEATH_KNIGHT);
+#endif
 
                 if (ClosestGrave)
                     return ClosestGrave;
@@ -272,8 +274,10 @@ GraveyardStruct const* SpiritHealerAction::GetGrave(bool startZone)
             sMapMgr->GetZoneAndAreaId(bot->GetPhaseMask(), zoneId, areaId, info->mapId, info->positionX,
                                       info->positionY, info->positionZ);
 
+#if 0
             NewGrave = sGraveyard->GetClosestGraveyard(info->mapId, info->positionX, info->positionY, info->positionZ,
                                                        bot->GetTeamId(), areaId, zoneId, cls == CLASS_DEATH_KNIGHT);
+#endif
             if (!NewGrave)
                 continue;
 

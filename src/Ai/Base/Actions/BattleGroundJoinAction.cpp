@@ -4,6 +4,7 @@
  */
 
 #include "BattleGroundJoinAction.h"
+#define ARENA_TYPE_NONE 0
 
 #include "ArenaTeam.h"
 #include "ArenaTeamMgr.h"

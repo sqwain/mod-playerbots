@@ -30,7 +30,7 @@ std::vector<uint32> WorldBuffAction::NeedWorldBuffs(Unit* unit)
 
     FactionTemplateEntry const* humanFaction = sFactionTemplateStore.LookupEntry(1);
     uint32 factionId =
-        (Unit::GetFactionReactionTo(unit->GetFactionTemplateEntry(), humanFaction) >= REP_NEUTRAL) ? 1 : 2;
+        (unit->GetFactionReactionTo(humanFaction, unit) >= REP_NEUTRAL) ? 1 : 2;
 
     Player* bot = unit->ToPlayer();
     if (!bot)

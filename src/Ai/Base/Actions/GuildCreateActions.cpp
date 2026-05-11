@@ -252,12 +252,14 @@ bool PetitionTurnInAction::Execute(Event /*event*/)
             cl = urand(0, 17);
             br = urand(0, 7);
             st = urand(0, 180);
+#if 0
             EmblemInfo emblemInfo(st, cl, br, bc, bg);
 
             guild->HandleSetEmblem(emblemInfo); // official core handling
 
             // LANG_GUILD_VETERAN -> can invite
             guild->HandleSetRankInfo(2, GR_RIGHT_GCHATLISTEN | GR_RIGHT_GCHATSPEAK | GR_RIGHT_INVITE);
+#endif
         }
 
         return true;

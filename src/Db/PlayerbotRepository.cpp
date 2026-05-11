@@ -5,6 +5,7 @@
 
 #include "PlayerbotRepository.h"
 #include "AiObjectContext.h"
+#include "PlayerbotDatabaseCompat.h"
 
 void PlayerbotRepository::Load(PlayerbotAI* botAI)
 {

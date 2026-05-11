@@ -4,6 +4,7 @@
  */
 
 #include "CustomStrategyEditAction.h"
+#include "PlayerbotDatabaseCompat.h"
 
 #include "CustomStrategy.h"
 #include "Event.h"
@@ -35,10 +36,10 @@ bool CustomStrategyEditAction::PrintHelp()
 
     uint32 owner = botAI->GetBot()->GetGUID().GetCounter();
 
-    PlayerbotsDatabasePreparedStatement* stmt =
-        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_CUSTOM_STRATEGY_BY_OWNER);
+    CharacterDatabasePreparedStatement* stmt =
+        CharacterDatabase.GetPreparedStatement(PLAYERBOTS_SEL_CUSTOM_STRATEGY_BY_OWNER);
     stmt->SetData(0, owner);
-    if (PreparedQueryResult result = PlayerbotsDatabase.Query(stmt))
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         do
         {
@@ -60,11 +61,11 @@ bool CustomStrategyEditAction::Print(std::string const name)
 
     uint32 owner = botAI->GetBot()->GetGUID().GetCounter();
 
-    PlayerbotsDatabasePreparedStatement* stmt =
-        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_CUSTOM_STRATEGY_BY_OWNER_AND_NAME);
+    CharacterDatabasePreparedStatement* stmt =
+        CharacterDatabase.GetPreparedStatement(PLAYERBOTS_SEL_CUSTOM_STRATEGY_BY_OWNER_AND_NAME);
     stmt->SetData(0, owner);
     stmt->SetData(1, name);
-    if (PreparedQueryResult result = PlayerbotsDatabase.Query(stmt))
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         do
         {
@@ -83,39 +84,39 @@ bool CustomStrategyEditAction::Edit(std::string const name, uint32 idx, std::str
 {
     uint32 owner = botAI->GetBot()->GetGUID().GetCounter();
 
-    PlayerbotsDatabasePreparedStatement* stmt =
-        PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_SEL_CUSTOM_STRATEGY_BY_OWNER_AND_NAME_AND_IDX);
+    CharacterDatabasePreparedStatement* stmt =
+        CharacterDatabase.GetPreparedStatement(PLAYERBOTS_SEL_CUSTOM_STRATEGY_BY_OWNER_AND_NAME_AND_IDX);
     stmt->SetData(0, owner);
     stmt->SetData(1, name);
     stmt->SetData(2, idx);
-    if (PreparedQueryResult result = PlayerbotsDatabase.Query(stmt))
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         if (command.empty())
         {
-            stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_DEL_CUSTOM_STRATEGY);
+            stmt = CharacterDatabase.GetPreparedStatement(PLAYERBOTS_DEL_CUSTOM_STRATEGY);
             stmt->SetData(0, name);
             stmt->SetData(1, owner);
             stmt->SetData(2, idx);
-            PlayerbotsDatabase.Execute(stmt);
+            CharacterDatabase.Execute(stmt);
         }
         else
         {
-            stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_UPD_CUSTOM_STRATEGY);
+            stmt = CharacterDatabase.GetPreparedStatement(PLAYERBOTS_UPD_CUSTOM_STRATEGY);
             stmt->SetData(0, command);
             stmt->SetData(1, name);
             stmt->SetData(2, owner);
             stmt->SetData(3, idx);
-            PlayerbotsDatabase.Execute(stmt);
+            CharacterDatabase.Execute(stmt);
         }
     }
     else
     {
-        stmt = PlayerbotsDatabase.GetPreparedStatement(PLAYERBOTS_INS_CUSTOM_STRATEGY);
+        stmt = CharacterDatabase.GetPreparedStatement(PLAYERBOTS_INS_CUSTOM_STRATEGY);
         stmt->SetData(0, name);
         stmt->SetData(1, owner);
         stmt->SetData(2, idx);
         stmt->SetData(3, command);
-        PlayerbotsDatabase.Execute(stmt);
+        CharacterDatabase.Execute(stmt);
     }
 
     PrintActionLine(idx, command);

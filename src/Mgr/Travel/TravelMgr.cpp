@@ -1444,7 +1444,7 @@ bool BossTravelDestination::isActive(Player* bot)
         return false;
 
     FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(cInfo->faction);
-    ReputationRank reaction = Unit::GetFactionReactionTo(bot->GetFactionTemplateEntry(), factionEntry);
+    ReputationRank reaction = bot->GetFactionReactionTo(factionEntry, bot);
 
     if (reaction >= REP_NEUTRAL)
         return false;
@@ -3387,6 +3387,8 @@ void TravelMgr::LoadQuestTravelTable()
         PreparedQueryResult result = LoginDatabase.Query(stmt);
         if (result)
         {
+#if 0 /* WorldSession + CharacterCreateInfo API changed */
+
             Field* fields = result->Fetch();
             uint32 accountId = fields[0].Get<uint32>();
 
@@ -3659,7 +3661,9 @@ void TravelMgr::LoadQuestTravelTable()
             }
 
             sPlayerbotAIConfig.log("strategy.csv", out.str().c_str());
-        }
+        
+#endif
+}
     }
 
     /*

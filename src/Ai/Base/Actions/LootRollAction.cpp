@@ -12,14 +12,15 @@
 #include "ObjectMgr.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
-
 bool LootRollAction::Execute(Event /*event*/)
 {
+#if 0 /* Group::GetRolls removed */
+
     Group* group = bot->GetGroup();
     if (!group)
         return false;
 
-    std::vector<Roll*> rolls = group->GetRolls();
+    std::vector<Roll*> rolls = group->GetRoll();
     for (Roll*& roll : rolls)
     {
         auto voteItr = roll->playerVote.find(bot->GetGUID());
@@ -107,6 +108,10 @@ bool LootRollAction::Execute(Event /*event*/)
     }
 
     return false;
+
+#else
+    return false;
+#endif
 }
 
 RollVote LootRollAction::CalculateRollVote(ItemTemplate const* proto, ItemUsage usage)

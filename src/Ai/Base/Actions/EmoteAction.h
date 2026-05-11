@@ -15,7 +15,7 @@ class Player;
 class PlayerbotAI;
 class Unit;
 
-enum TextEmotes : uint32;
+enum TextEmotes;
 
 class EmoteActionBase : public Action
 {

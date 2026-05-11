@@ -1807,12 +1807,14 @@ void MovementAction::DoMovePoint(Unit* unit, float x, float y, float z, bool gen
     mm->Clear();
     if (backwards)
     {
+#if 0
         mm->MovePointBackwards(
             /*id*/ 0,
             /*coords*/ x, y, z,
             /*generatePath*/ generatePath,
             /*forceDestination*/ false);
         return;
+#endif
     }
     else
     {

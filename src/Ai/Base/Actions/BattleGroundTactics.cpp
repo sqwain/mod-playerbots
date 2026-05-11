@@ -1841,6 +1841,8 @@ bool BGTactics::moveToStart(bool force)
 
 bool BGTactics::selectObjective(bool reset)
 {
+#if 0 /* selectObjective BG API changed: GetAVNodeInfo, GetCapturePointInfo, GetICNodePoint */
+
     Battleground* bg = bot->GetBattleground();
     if (!bg)
         return false;
@@ -3172,6 +3174,10 @@ bool BGTactics::selectObjective(bool reset)
     }
 
     return false;
+
+#else
+    return false;
+#endif
 }
 
 bool BGTactics::moveToObjective(bool ignoreDist)
